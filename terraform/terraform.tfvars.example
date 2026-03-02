@@ -1,0 +1,25 @@
+# Copy this file to terraform.tfvars and fill in your values.
+# terraform.tfvars is git-ignored — never commit real credentials.
+
+aws_region         = "us-east-1"
+project_name       = "netsentinel"
+environment        = "dev"
+
+vpc_cidr           = "10.0.0.0/16"
+public_subnet_cidr = "10.0.1.0/24"
+availability_zone  = "us-east-1a"
+
+# Graviton ARM64 — ~20% cheaper than x86 equivalents
+instance_type      = "t4g.medium"          # 2 vCPU, 4 GiB RAM, ARM64
+key_name           = "my-aws-keypair"       # CHANGE THIS — must exist in your AWS account
+root_volume_size   = 20                     # GiB (gp3) — trimmed from 30 to save $0.80/mo
+ebs_iops           = 3000                   # gp3 free baseline
+ebs_throughput     = 125                    # gp3 free baseline (MiB/s)
+
+allowed_ssh_cidrs  = ["YOUR_IP/32"]         # CHANGE THIS — lock down to your IP
+allowed_web_cidrs  = ["0.0.0.0/0"]
+
+# FinOps
+billing_alert_email     = "you@example.com" # CHANGE THIS — you must confirm the SNS subscription
+monthly_budget_limit    = "30"              # USD — AWS Budget ceiling
+billing_alarm_threshold = 25                # USD — CloudWatch alarm fires above this

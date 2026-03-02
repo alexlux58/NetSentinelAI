@@ -1,0 +1,33 @@
+# --------------------------------------------------------------------------
+# NetSentinelAI — Master Deployment Playbook
+#
+# Orchestrates the full server setup:
+#   1. Install Docker CE + Docker Compose plugin
+#   2. Sync project files and launch the container stack
+#
+# Usage:
+#   ansible-playbook -i inventory/hosts.ini playbooks/deploy.yml
+# --------------------------------------------------------------------------
+
+- name: Configure NetSentinelAI server
+  hosts: netsentinel
+  become: true
+  gather_facts: true
+
+  vars:
+    project_remote_dir: /opt/netsentinel
+    docker_compose_version: "2.29.1"
+
+  pre_tasks:
+    - name: Wait for cloud-init to finish
+      command: cloud-init status --wait
+      changed_when: false
+
+    - name: Update apt cache
+      apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+  roles:
+    - role: ../roles/docker
+    - role: ../roles/app

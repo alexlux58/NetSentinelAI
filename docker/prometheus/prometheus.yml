@@ -1,0 +1,33 @@
+# --------------------------------------------------------------------------
+# NetSentinelAI — Prometheus Configuration
+# --------------------------------------------------------------------------
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Django application metrics exposed at /metrics by django-prometheus
+  - job_name: "django"
+    metrics_path: /metrics
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["web:8000"]
+        labels:
+          app: "netsentinel"
+          component: "django"
+
+  # Pushgateway — receives mock network metrics from mock_traffic_gen.py
+  - job_name: "pushgateway"
+    honor_labels: true
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["pushgateway:9091"]
+        labels:
+          component: "pushgateway"

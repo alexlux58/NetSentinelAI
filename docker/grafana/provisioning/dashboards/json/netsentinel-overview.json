@@ -1,0 +1,302 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Network Bytes In (Prometheus)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "targets": [
+        {
+          "expr": "node_network_receive_bytes_total{device=\"eth0\"}",
+          "legendFormat": "bytes_in",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "axisBorderShow": false
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list" } }
+    },
+    {
+      "id": 2,
+      "title": "Network Bytes Out (Prometheus)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "" },
+      "targets": [
+        {
+          "expr": "node_network_transmit_bytes_total{device=\"eth0\"}",
+          "legendFormat": "bytes_out",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "axisBorderShow": false
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list" } }
+    },
+    {
+      "id": 3,
+      "title": "Syslog Events by Level (Elasticsearch)",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "elasticsearch", "uid": "" },
+      "targets": [
+        {
+          "query": "*",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "field": "level",
+              "id": "2",
+              "settings": { "order": "desc", "orderBy": "_count", "size": "10" }
+            }
+          ],
+          "timeField": "timestamp",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" } },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "barWidth": 0.8
+      }
+    },
+    {
+      "id": 4,
+      "title": "Syslog Error Rate Over Time (Elasticsearch)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "elasticsearch", "uid": "" },
+      "targets": [
+        {
+          "query": "level:(error OR critical OR alert OR emergency)",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [
+            {
+              "type": "date_histogram",
+              "field": "timestamp",
+              "id": "2",
+              "settings": { "interval": "1m", "min_doc_count": "0" }
+            }
+          ],
+          "timeField": "timestamp",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "red", "mode": "fixed" },
+          "custom": { "lineWidth": 2, "fillOpacity": 30 }
+        },
+        "overrides": []
+      },
+      "options": { "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 10,
+      "title": "── Anomaly Detection (Django API) ──",
+      "type": "text",
+      "gridPos": { "h": 2, "w": 24, "x": 0, "y": 16 },
+      "options": {
+        "mode": "markdown",
+        "content": "### Anomaly records from the autoencoder pipeline, queried via the Django REST API"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Anomalies by Severity (API)",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 18 },
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "" },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "url": "http://web:8000/api/anomalies/summary/",
+          "url_options": { "method": "GET" },
+          "parser": "backend",
+          "root_selector": "",
+          "columns": [
+            { "selector": "severity", "text": "Severity", "type": "string" },
+            { "selector": "count", "text": "Count", "type": "number" }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "critical" }, "properties": [{ "id": "color", "value": { "fixedColor": "dark-red", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "high" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "medium" }, "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "low" }, "properties": [{ "id": "color", "value": { "fixedColor": "yellow", "mode": "fixed" } }] }
+        ]
+      },
+      "options": { "pieType": "donut", "reduceOptions": { "calcs": ["lastNotNull"] }, "legend": { "displayMode": "table", "placement": "right" } }
+    },
+    {
+      "id": 6,
+      "title": "Anomaly Stats (API)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 4, "x": 8, "y": 18 },
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "" },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "url": "http://web:8000/api/anomalies/stats/",
+          "url_options": { "method": "GET" },
+          "parser": "backend",
+          "root_selector": "",
+          "columns": [
+            { "selector": "total", "text": "Total Anomalies", "type": "number" },
+            { "selector": "avg_error", "text": "Avg Error", "type": "number" },
+            { "selector": "max_error", "text": "Max Error", "type": "number" }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 10 },
+              { "color": "red", "value": 50 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "none", "colorMode": "background" }
+    },
+    {
+      "id": 7,
+      "title": "Anomaly Timeline (API)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 },
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "" },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "url": "http://web:8000/api/anomalies/timeline/?hours=24",
+          "url_options": { "method": "GET" },
+          "parser": "backend",
+          "root_selector": "",
+          "columns": [
+            { "selector": "timestamp", "text": "Time", "type": "timestamp" },
+            { "selector": "reconstruction_error", "text": "Reconstruction Error", "type": "number" },
+            { "selector": "severity", "text": "Severity", "type": "string" }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "red", "mode": "fixed" },
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 8,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "list" } }
+    },
+    {
+      "id": 8,
+      "title": "Recent Anomalies Table (API)",
+      "type": "table",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 26 },
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "" },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "url": "http://web:8000/api/anomalies/?ordering=-timestamp&page_size=25",
+          "url_options": { "method": "GET" },
+          "parser": "backend",
+          "root_selector": "results",
+          "columns": [
+            { "selector": "id", "text": "ID", "type": "number" },
+            { "selector": "timestamp", "text": "Timestamp", "type": "timestamp" },
+            { "selector": "severity", "text": "Severity", "type": "string" },
+            { "selector": "source_ip", "text": "Source IP", "type": "string" },
+            { "selector": "service", "text": "Service", "type": "string" },
+            { "selector": "feature", "text": "Feature", "type": "string" },
+            { "selector": "feature_value", "text": "Value", "type": "number" },
+            { "selector": "reconstruction_error", "text": "Error Score", "type": "number" },
+            { "selector": "threshold", "text": "Threshold", "type": "number" }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Severity" },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": { "type": "color-background" }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  { "type": "value", "options": { "critical": { "color": "dark-red", "text": "CRITICAL" } } },
+                  { "type": "value", "options": { "high": { "color": "red", "text": "HIGH" } } },
+                  { "type": "value", "options": { "medium": { "color": "orange", "text": "MEDIUM" } } },
+                  { "type": "value", "options": { "low": { "color": "yellow", "text": "LOW" } } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true, "footer": { "show": true, "reducer": ["count"] } }
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["netsentinel", "anomaly-detection", "poc"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "NetSentinelAI — Overview",
+  "uid": "netsentinel-overview",
+  "version": 1
+}

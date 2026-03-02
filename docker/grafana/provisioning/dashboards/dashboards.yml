@@ -1,0 +1,20 @@
+# --------------------------------------------------------------------------
+# NetSentinelAI — Grafana Dashboard Provisioning
+#
+# JSON dashboard files dropped into the folder below are auto-loaded.
+# We will add the actual dashboard JSON in Phase 4.
+# --------------------------------------------------------------------------
+
+apiVersion: 1
+
+providers:
+  - name: "NetSentinelAI"
+    orgId: 1
+    folder: "NetSentinelAI"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false

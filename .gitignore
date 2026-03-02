@@ -1,0 +1,47 @@
+# ----- Terraform -----
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/.terraform.lock.hcl
+terraform/terraform.tfvars
+terraform/*.auto.tfvars
+terraform/crash.log
+
+# ----- Ansible -----
+ansible/*.retry
+
+# ----- Python / Django -----
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.venv/
+venv/
+app/db.sqlite3
+app/staticfiles/
+app/media/
+
+# ----- ML Artifacts -----
+app/ml_models/
+app/ml_engine/saved_models/
+*.h5
+*.keras
+
+# ----- Docker -----
+docker/elasticsearch/data/
+docker/grafana/data/
+docker/prometheus/data/
+
+# ----- IDE / OS -----
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ----- Secrets -----
+.env
+*.pem

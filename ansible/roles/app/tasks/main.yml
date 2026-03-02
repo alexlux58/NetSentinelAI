@@ -1,0 +1,49 @@
+# --------------------------------------------------------------------------
+# Role: app — Sync project files to EC2 and bring up the Docker stack
+# --------------------------------------------------------------------------
+
+- name: Create project directory on remote host
+  file:
+    path: "{{ project_remote_dir }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Sync Docker Compose and config files
+  synchronize:
+    src: "{{ playbook_dir }}/../../docker/"
+    dest: "{{ project_remote_dir }}/docker/"
+    delete: true
+    rsync_opts:
+      - "--exclude=*.pyc"
+      - "--exclude=__pycache__"
+
+- name: Sync Django application source
+  synchronize:
+    src: "{{ playbook_dir }}/../../app/"
+    dest: "{{ project_remote_dir }}/app/"
+    delete: true
+    rsync_opts:
+      - "--exclude=*.pyc"
+      - "--exclude=__pycache__"
+      - "--exclude=db.sqlite3"
+
+- name: Create Docker network (if absent)
+  community.docker.docker_network:
+    name: netsentinel
+    state: present
+  become: true
+
+- name: Launch the stack with Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ project_remote_dir }}/docker"
+    state: present
+    pull: "always"
+    remove_orphans: true
+  become: true
+  register: compose_output
+
+- name: Show Compose status
+  debug:
+    var: compose_output.services

@@ -1,0 +1,46 @@
+# --------------------------------------------------------------------------
+# NetSentinelAI — Grafana Auto-Provisioned Datasources
+# --------------------------------------------------------------------------
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+
+  - name: Elasticsearch
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    editable: false
+    jsonData:
+      index: "netsentinel-events-*"
+      timeField: "timestamp"
+      esVersion: "8.14.0"
+      logMessageField: "message"
+      logLevelField: "level"
+
+  - name: "NetSentinel API"
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    editable: true
+    jsonData:
+      datasource_mode: "basic"
+
+  # AWS CloudWatch — for billing / cost visibility.
+  # Requires AWS credentials: set via env vars (AWS_ACCESS_KEY_ID,
+  # AWS_SECRET_ACCESS_KEY) or via an IAM instance profile on the EC2 host.
+  # See the Grafana CloudWatch setup guide in README.md.
+  - name: "AWS CloudWatch"
+    type: cloudwatch
+    access: proxy
+    editable: true
+    jsonData:
+      defaultRegion: "us-east-1"
+      authType: "default"
